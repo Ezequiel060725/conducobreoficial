@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CONDUCUYO - Distribución Eléctrica</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --gold:#F5C842;
+    --gold-dark:#C9960A;
+    --black:#111111;
+    --dark:#1A1A1A;
+    --dark2:#222222;
+    --gray:#888;
+    --light:#F5F5F5;
+    --white:#fff;
+    --radius:10px;
+  }
+  body{font-family:'Segoe UI',sans-serif;background:var(--black);color:var(--white);}
+  a{text-decoration:none;color:inherit;}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(17,17,17,0.97);border-bottom:1px solid #2a2a2a;padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:64px;}
+  .nav-logo{display:flex;align-items:center;gap:10px;}
+  .nav-logo svg{width:36px;height:36px;}
+  .nav-brand{font-size:1.2rem;font-weight:800;letter-spacing:1px;}
+  .nav-brand span{color:var(--gold);}
+  .nav-links{display:flex;gap:200px;font-size:.9rem;}
+  .nav-links a{color:#ccc;transition:.2s;}
+  .nav-links a:hover{color:var(--gold);}
+  .nav-cart-btn{background:var(--gold);color:var(--black);border:none;border-radius:var(--radius);padding:8px 16px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:.9rem;position:relative;}
+  .cart-count{background:var(--black);color:var(--gold);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;}
+
+  /* HERO */
+  .hero{min-height:100vh;background:linear-gradient(135deg,#0a0a0a 0%,#1a1a00 100%);display:flex;align-items:center;padding:80px 5% 40px;gap:60px;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 70% 50%,rgba(245,200,66,.08) 0%,transparent 70%);}
+  .hero-text{flex:1;z-index:1;}
+  .hero-badge{display:inline-block;background:rgba(245,200,66,.15);color:var(--gold);border:1px solid rgba(245,200,66,.3);border-radius:30px;padding:6px 18px;font-size:.8rem;font-weight:600;letter-spacing:1px;margin-bottom:20px;}
+  .hero h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;line-height:1.1;margin-bottom:16px;}
+  .hero h1 span{color:var(--gold);}
+  .hero p{font-size:1.05rem;color:#ccc;line-height:1.7;max-width:480px;margin-bottom:32px;}
+  .hero-btns{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn-primary{background:var(--gold);color:var(--black);padding:14px 32px;border-radius:var(--radius);font-weight:800;font-size:1rem;border:none;cursor:pointer;transition:.2s;}
+  .btn-primary:hover{background:var(--gold-dark);color:#fff;}
+  .btn-secondary{background:transparent;color:var(--white);padding:14px 32px;border-radius:var(--radius);font-weight:700;font-size:1rem;border:1px solid #444;cursor:pointer;transition:.2s;}
+  .btn-secondary:hover{border-color:var(--gold);color:var(--gold);}
+  .hero-mascot{flex:0 0 380px;display:flex;align-items:center;justify-content:center;z-index:1;}
+  .mascot-img{width:min(100%,380px);height:auto;display:block;filter:drop-shadow(0 24px 34px rgba(0,0,0,.45));}
+
+  /* STATS */
+  .stats{background:var(--gold);padding:40px 5%;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:20px;}
+  .stat{text-align:center;}
+  .stat-num{font-size:2.2rem;font-weight:900;color:var(--black);}
+  .stat-label{font-size:.85rem;font-weight:600;color:rgba(0,0,0,.6);text-transform:uppercase;letter-spacing:.5px;}
+
+  /* SECTION BASE */
+  section{padding:80px 5%;}
+  .section-header{text-align:center;margin-bottom:50px;}
+  .section-header h2{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:900;margin-bottom:12px;}
+  .section-header h2 span{color:var(--gold);}
+  .section-header p{color:#aaa;font-size:1rem;max-width:540px;margin:0 auto;}
+
+  /* SERVICIOS */
+  #servicios{background:var(--dark);}
+  .serv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;}
+  .serv-card{background:var(--dark2);border:1px solid #2a2a2a;border-radius:16px;padding:32px 24px;transition:.3s;}
+  .serv-card:hover{border-color:var(--gold);transform:translateY(-4px);}
+  .serv-icon{width:56px;height:56px;background:rgba(245,200,66,.12);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-size:1.6rem;}
+  .serv-card h3{font-size:1rem;font-weight:700;margin-bottom:8px;}
+  .serv-card p{font-size:.87rem;color:#aaa;line-height:1.6;}
+
+  /* TIENDA */
+  #tienda{background:var(--black);}
+  .filter-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:36px;}
+  .filter-btn{background:#1a1a1a;color:#ccc;border:1px solid #2a2a2a;border-radius:30px;padding:8px 20px;font-size:.85rem;cursor:pointer;transition:.2s;}
+  .filter-btn.active,.filter-btn:hover{background:var(--gold);color:var(--black);border-color:var(--gold);font-weight:700;}
+  .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;}
+  .prod-card{background:var(--dark2);border:1px solid #2a2a2a;border-radius:16px;overflow:hidden;transition:.3s;display:flex;flex-direction:column;}
+  .prod-card:hover{border-color:rgba(245,200,66,.4);transform:translateY(-3px);}
+  .prod-img{height:170px;background:transparent;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:14px;}
+  .prod-img img{width:100%;height:100%;object-fit:contain;display:block;transition:.3s;}
+  .prod-card:hover .prod-img img{transform:scale(1.04);}
+  .prod-badge{position:absolute;top:10px;right:10px;background:var(--gold);color:var(--black);border-radius:20px;padding:3px 12px;font-size:.72rem;font-weight:800;}
+  .prod-info{padding:18px;flex:1;display:flex;flex-direction:column;}
+  .prod-cat{font-size:.72rem;color:var(--gold);font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;}
+  .prod-name{font-size:.95rem;font-weight:700;margin-bottom:6px;line-height:1.3;}
+  .prod-desc{font-size:.8rem;color:#888;margin-bottom:14px;flex:1;line-height:1.5;}
+  .prod-footer{display:flex;flex-direction:column;align-items:stretch;gap:12px;}
+  .prod-price{font-size:1.2rem;font-weight:900;color:var(--gold);}
+  .prod-price span{font-size:.75rem;color:#666;font-weight:400;}
+  .prod-actions{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;}
+  .prod-qty{width:100%;height:34px;background:#111;border:1px solid #333;border-radius:8px;color:#fff;font-weight:800;text-align:center;outline:none;font-family:inherit;}
+  .prod-qty:focus{border-color:var(--gold);}
+  .add-cart-btn{background:var(--gold);color:var(--black);border:none;border-radius:8px;padding:8px 14px;font-size:.82rem;font-weight:800;cursor:pointer;transition:.2s;white-space:nowrap;}
+  .add-cart-btn:hover{background:var(--gold-dark);color:#fff;}
+
+  /* NOSOTROS */
+  #nosotros{background:var(--dark);}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+  .about-text h2{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:900;margin-bottom:16px;}
+  .about-text h2 span{color:var(--gold);}
+  .about-text p{color:#bbb;line-height:1.8;margin-bottom:20px;font-size:.95rem;}
+  .values-list{display:flex;flex-direction:column;gap:14px;}
+  .value-item{display:flex;align-items:center;gap:14px;background:var(--dark2);border:1px solid #2a2a2a;border-radius:12px;padding:14px 18px;}
+  .value-icon{font-size:1.4rem;flex-shrink:0;}
+  .value-item h4{font-size:.9rem;font-weight:700;margin-bottom:2px;}
+  .value-item p{font-size:.8rem;color:#888;}
+  .about-visual{background:var(--dark2);border:1px solid #2a2a2a;border-radius:20px;padding:40px;text-align:center;}
+  .about-visual .big-logo{font-size:1.4rem;font-weight:900;letter-spacing:2px;margin-bottom:8px;}
+  .about-visual .big-logo span{color:var(--gold);}
+  .about-visual .tagline{color:#666;font-size:.85rem;margin-bottom:30px;}
+  .about-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .a-stat{background:var(--black);border-radius:12px;padding:20px;text-align:center;}
+  .a-stat-num{font-size:1.8rem;font-weight:900;color:var(--gold);}
+  .a-stat-label{font-size:.78rem;color:#888;margin-top:4px;}
+
+  /* CONTACTO */
+  #contacto{background:var(--black);}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start;}
+  .contact-info h2{font-size:1.8rem;font-weight:900;margin-bottom:12px;}
+  .contact-info h2 span{color:var(--gold);}
+  .contact-info p{color:#aaa;line-height:1.7;margin-bottom:28px;}
+  .contact-items{display:flex;flex-direction:column;gap:16px;}
+  .contact-item{display:flex;align-items:center;gap:16px;}
+  .c-icon{width:46px;height:46px;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+  .c-detail strong{display:block;font-size:.85rem;color:var(--gold);font-weight:700;}
+  .c-detail span{font-size:.9rem;color:#ccc;}
+  .contact-form{background:var(--dark2);border:1px solid #2a2a2a;border-radius:16px;padding:32px;}
+  .contact-form h3{font-size:1.1rem;font-weight:700;margin-bottom:20px;}
+  .form-group{margin-bottom:16px;}
+  .form-group label{display:block;font-size:.82rem;color:#aaa;margin-bottom:6px;}
+  .form-group input,.form-group textarea,.form-group select{width:100%;background:#111;border:1px solid #333;border-radius:8px;padding:11px 14px;color:#fff;font-size:.9rem;outline:none;transition:.2s;font-family:inherit;}
+  .form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--gold);}
+  .form-group textarea{resize:vertical;min-height:100px;}
+  .form-submit{width:100%;background:var(--gold);color:var(--black);border:none;border-radius:10px;padding:13px;font-weight:800;font-size:1rem;cursor:pointer;transition:.2s;}
+  .form-submit:hover{background:var(--gold-dark);color:#fff;}
+
+  /* FOOTER */
+  footer{background:#0a0a0a;border-top:1px solid #1a1a1a;padding:40px 5% 20px;}
+  .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;margin-bottom:32px;}
+  .footer-brand p{color:#666;font-size:.85rem;line-height:1.7;margin-top:10px;}
+  .footer-col h4{font-size:.9rem;font-weight:700;color:var(--gold);margin-bottom:14px;}
+  .footer-col a{display:block;color:#888;font-size:.85rem;margin-bottom:8px;transition:.2s;}
+  .footer-col a:hover{color:var(--gold);}
+  .footer-bottom{border-top:1px solid #1a1a1a;padding-top:20px;display:flex;justify-content:space-between;align-items:center;}
+  .footer-bottom p{font-size:.8rem;color:#555;}
+  .social-links{display:flex;gap:12px;}
+  .social-link{width:36px;height:36px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:.2s;cursor:pointer;}
+  .social-link:hover{background:var(--gold);border-color:var(--gold);}
+
+  /* CART SIDEBAR */
+  .cart-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2000;}
+  .cart-overlay.open{display:block;}
+  .cart-sidebar{position:fixed;right:0;top:0;bottom:0;width:min(420px,100vw);background:#111;border-left:1px solid #2a2a2a;z-index:2001;display:flex;flex-direction:column;transform:translateX(100%);transition:.3s;}
+  .cart-sidebar.open{transform:translateX(0);}
+  .cart-header{padding:20px 24px;border-bottom:1px solid #222;display:flex;align-items:center;justify-content:space-between;}
+  .cart-header h3{font-size:1.1rem;font-weight:800;}
+  .cart-close{background:none;border:none;color:#aaa;font-size:1.4rem;cursor:pointer;padding:4px;}
+  .cart-close:hover{color:#fff;}
+  .cart-items{flex:1;overflow-y:auto;padding:16px 24px;}
+  .cart-empty{text-align:center;padding:60px 20px;color:#555;}
+  .cart-empty .empty-icon{font-size:3rem;margin-bottom:12px;}
+  .cart-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #1a1a1a;}
+  .cart-item-icon{background:#1a1a1a;width:50px;height:50px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
+  .cart-item-icon img{width:100%;height:100%;object-fit:cover;display:block;}
+  .cart-item-info{flex:1;}
+  .cart-item-name{font-size:.88rem;font-weight:600;margin-bottom:4px;}
+  .cart-item-price{font-size:.82rem;color:var(--gold);}
+  .cart-qty{display:flex;align-items:center;gap:8px;}
+  .qty-btn{background:#1a1a1a;border:1px solid #333;color:#fff;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;}
+  .qty-btn:hover{background:var(--gold);color:var(--black);border-color:var(--gold);}
+  .qty-val{font-size:.9rem;font-weight:700;min-width:20px;text-align:center;}
+  .remove-item{background:none;border:none;color:#555;font-size:1.1rem;cursor:pointer;padding:4px;}
+  .remove-item:hover{color:#e44;}
+  .cart-obs{padding:0 24px 12px;}
+  .cart-obs label{font-size:.8rem;color:#aaa;display:block;margin-bottom:6px;}
+  .cart-obs textarea{width:100%;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;color:#fff;padding:10px;font-size:.85rem;resize:none;height:72px;outline:none;font-family:inherit;}
+  .cart-obs textarea:focus{border-color:var(--gold);}
+  .cart-footer{padding:16px 24px;border-top:1px solid #222;}
+  .cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .cart-total span{color:#aaa;font-size:.9rem;}
+  .cart-total strong{font-size:1.4rem;font-weight:900;color:var(--gold);}
+  .whatsapp-btn{width:100%;background:#25D366;color:#fff;border:none;border-radius:10px;padding:14px;font-size:1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s;}
+  .whatsapp-btn:hover{background:#1ebe5d;}
+  .whatsapp-btn:disabled{background:#333;color:#666;cursor:not-allowed;}
+  .wa-icon{font-size:1.3rem;}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--black);padding:12px 24px;border-radius:30px;font-weight:700;font-size:.9rem;z-index:3000;opacity:0;transition:.3s;pointer-events:none;}
+  .toast.show{opacity:1;}
+
+  @media(max-width:768px){
+    .hero{flex-direction:column;text-align:center;padding-top:90px;}
+    .hero p{margin:0 auto 24px;}
+    .hero-btns{justify-content:center;}
+    .hero-mascot{flex:none;}
+    .about-grid,.contact-grid,.footer-grid{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+    .hero-mascot{flex:none;width:100%;}
+    .mascot-img{max-width:260px;}
+    .prod-actions{grid-template-columns:76px 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 36 36" fill="none">
+      <path d="M18 3C9.7 3 3 9.7 3 18s6.7 15 15 15 15-6.7 15-15S26.3 3 18 3z" fill="#1a1a1a" stroke="#F5C842" stroke-width="1.5"/>
+      <path d="M22 8l-8 10h6l-2 10 10-12h-7z" fill="#F5C842"/>
+    </svg>
+    <span class="nav-brand">CONDU<span>CUYO</span></span>
+  </div>
+  <div class="nav-links">
+    <a href="#servicios">Servicios</a>
+    <a href="#tienda">Tienda</a>
+    <a href="#nosotros">Nosotros</a>
+    <a href="#contacto">Contacto</a>
+  </div>
+  <button class="nav-cart-btn" onclick="toggleCart()">
+    🛒 Carrito <span class="cart-count" id="cartCount">0</span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-text">
+    <div class="hero-badge">⚡ Distribución Eléctrica — San Juan, Argentina</div>
+    <h1>Energía que<br/><span>conecta proyectos</span></h1>
+    <p>Distribuimos cables y materiales eléctricos de primera calidad. Desde San Juan para todo el país. Calidad certificada, envíos seguros.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('tienda').scrollIntoView({behavior:'smooth'})">Ver productos</button>
+      <button class="btn-secondary" onclick="document.getElementById('contacto').scrollIntoView({behavior:'smooth'})">Contactarnos</button>
+    </div>
+  </div>
+  <div class="hero-mascot">
+    <img class="mascot-img" src="img/imagen 2.png" alt="Mascota CONDUCUYO">
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-num">+300</div><div class="stat-label">Clientes activos</div></div>
+  <div class="stat"><div class="stat-num">24hs</div><div class="stat-label">Despacho rápido</div></div>
+  <div class="stat"><div class="stat-num">Todo</div><div class="stat-label">Argentina</div></div>
+  <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Cables normalizados</div></div>
+</div>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+  <div class="section-header">
+    <h2>Nuestros <span>Servicios</span></h2>
+    <p>Todo lo que necesitás para tus instalaciones eléctricas, respaldado por calidad y experiencia.</p>
+  </div>
+  <div class="serv-grid">
+    <div class="serv-card">
+      <div class="serv-icon">🔌</div>
+      <h3>Cables normalizados</h3>
+      <p>Cables de cobre de alta conductividad, certificados y homologados para instalaciones domiciliarias e industriales.</p>
+    </div>
+    <div class="serv-card">
+      <div class="serv-icon">🚚</div>
+      <h3>Envíos a todo el país</h3>
+      <p>Despachamos a cualquier punto de Argentina con seguimiento en tiempo real y embalaje seguro.</p>
+    </div>
+    <div class="serv-card">
+      <div class="serv-icon">🏭</div>
+      <h3>Distribución industrial</h3>
+      <p>Provisión de grandes volúmenes para constructoras, ferreterias y revendedores.</p>
+    </div>
+    <div class="serv-card">
+      <div class="serv-icon">🛡️</div>
+      <h3>Seguridad garantizada</h3>
+      <p>Todos nuestros productos cumplen normativas IRAM y estándares de seguridad eléctrica vigentes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TIENDA -->
+<section id="tienda">
+  <div class="section-header">
+    <h2>Nuestra <span>Tienda</span></h2>
+    <p>Seleccioná los productos y finalizá tu pedido directo por WhatsApp.</p>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProducts('todos',this)">Todos</button>
+    <button class="filter-btn" onclick="filterProducts('cable',this)">Cables</button>
+    <button class="filter-btn" onclick="filterProducts('cañeria',this)">Cañería</button>
+    <button class="filter-btn" onclick="filterProducts('tablero',this)">Tableros</button>
+    <button class="filter-btn" onclick="filterProducts('accesorio',this)">Accesorios</button>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- NOSOTROS -->
+<section id="nosotros">
+  <div class="about-grid">
+    <div class="about-text">
+      <h2>Somos <span>CONDUCUYO</span></h2>
+      <p>Nacimos en San Juan con la misión de llevar materiales eléctricos de calidad a electricistas, constructoras y ferreterias y particulares de todo el país.</p>
+      <p>Con experiencia en el rubro, seleccionamos cada producto bajo estrictos controles de calidad para garantizar instalaciones seguras y duraderas.</p>
+      <div class="values-list">
+        <div class="value-item">
+          <span class="value-icon">⚡</span>
+          <div><h4>Calidad garantizada</h4><p>Solo trabajamos con cables y materiales certificados.</p></div>
+        </div>
+        <div class="value-item">
+          <span class="value-icon">🤝</span>
+          <div><h4>Atención personalizada</h4><p>Te asesoramos para que elijas el producto correcto.</p></div>
+        </div>
+        <div class="value-item">
+          <span class="value-icon">🚀</span>
+          <div><h4>Entrega rápida</h4><p>Despachamos el mismo día para pedidos confirmados antes del mediodía.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="about-visual">
+      <div class="big-logo">CONDU<span>CUYO</span></div>
+      <div class="tagline">— DISTRIBUCIÓN ELÉCTRICA —</div>
+      <div class="about-stats">
+        <div class="a-stat"><div class="a-stat-num">+1</div><div class="a-stat-label">Años en el rubro</div></div>
+        <div class="a-stat"><div class="a-stat-num">24hs</div><div class="a-stat-label">Despacho</div></div>
+        <div class="a-stat"><div class="a-stat-num">SJ</div><div class="a-stat-label">San Juan</div></div>
+        <div class="a-stat"><div class="a-stat-num">🇦🇷</div><div class="a-stat-label">Todo el país</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="section-header">
+    <h2>¿Necesitás <span>asesoramiento</span>?</h2>
+    <p>Estamos para ayudarte. Escribinos por cualquiera de nuestros canales.</p>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h2>Hablemos de tu <span>proyecto</span></h2>
+      <p>Desde San Juan para toda Argentina. Contanos qué necesitás y te cotizamos sin compromiso.</p>
+      <div class="contact-items">
+        <div class="contact-item">
+          <div class="c-icon">📍</div>
+          <div class="c-detail"><strong>Ubicación</strong><span>San Juan, Argentina</span></div>
+        </div>
+        <div class="contact-item">
+          <div class="c-icon">📱</div>
+          <div class="c-detail"><strong>WhatsApp / Tel</strong><span>+54 264 661-9681</span></div>
+        </div>
+        <div class="contact-item">
+          <div class="c-icon">📸</div>
+          <div class="c-detail"><strong>Instagram</strong><span>@conducuyo_</span></div>
+        </div>
+        <div class="contact-item">
+          <div class="c-icon">🚚</div>
+          <div class="c-detail"><strong>Envíos</strong><span>Todo Argentina — OCA, Andreani, Correo</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <h3>Solicitá una cotización</h3>
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" placeholder="Tu nombre" id="cName"/>
+      </div>
+      <div class="form-group">
+        <label>Teléfono / WhatsApp</label>
+        <input type="tel" placeholder="+54 264 ..." id="cPhone"/>
+      </div>
+      <div class="form-group">
+        <label>Provincia</label>
+        <input type="text" placeholder="Tu provincia" id="cProv"/>
+      </div>
+      <div class="form-group">
+        <label>Consulta</label>
+        <textarea placeholder="Describí qué necesitás..." id="cMsg"></textarea>
+      </div>
+      <button class="form-submit" onclick="sendContactWA()">Enviar por WhatsApp ✈️</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div style="font-size:1.1rem;font-weight:900;letter-spacing:1px;">CONDU<span style="color:var(--gold)">CUYO</span></div>
+      <p>Distribución eléctrica de calidad desde San Juan para todo el país. Cables normalizados, envíos seguros, atención personalizada.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navegación</h4>
+      <a href="#inicio">Inicio</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#tienda">Tienda</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contacto</h4>
+      <a>📱 264 661-9681</a>
+      <a>📸 @conducuyo_</a>
+      <a>📍 San Juan, ARG</a>
+      <a>🚚 Envíos a todo el país</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 CONDUCUYO — Distribución Eléctrica. San Juan, Argentina.</p>
+    <div class="social-links">
+      <div class="social-link" title="Instagram" onclick="openLink('https://instagram.com/conducuyo_')">📸</div>
+      <div class="social-link" title="WhatsApp" onclick="openLink('https://wa.me/542646619681')">💬</div>
+    </div>
+  </div>
+</footer>
+
+<!-- CARRITO SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>🛒 Mi carrito</h3>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty"><div class="empty-icon">🛒</div><p>Tu carrito está vacío</p></div>
+  </div>
+  <div class="cart-obs">
+    <label>Observaciones del pedido (opcional)</label>
+    <textarea id="cartObs" placeholder="Aclaración de colores, medidas, dirección de entrega, etc."></textarea>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total estimado</span>
+      <strong id="cartTotal">$0</strong>
+    </div>
+    <button class="whatsapp-btn" id="waBtn" onclick="checkoutWA()" disabled>
+      <span class="wa-icon">💬</span> Finalizar por WhatsApp
+    </button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const WA_NUM = '542646619681';
+
+const products = [
+  {id:1,name:'Cable IRAM 2183 1.5mm²',cat:'cable',emoji:'🔌',price:1850,unit:'x100m',desc:'Cable unipolar de cobre flexible. Uso domiciliario. Colores disponibles.',badge:''},
+  {id:2,name:'Cable IRAM 2183 2.5mm²',cat:'cable',emoji:'🔌',price:2900,unit:'x100m',desc:'Cable unipolar 2.5mm² para circuitos de tomacorrientes. Alta conductividad.',badge:'Popular'},
+  {id:3,name:'Cable IRAM 2183 4mm²',cat:'cable',emoji:'🔌',price:4200,unit:'x100m',desc:'Para circuitos especiales y cocinas. Sección 4mm² con aislación reforzada.',badge:''},
+  {id:4,name:'Cable IRAM 2183 6mm²',cat:'cable',emoji:'🔌',price:6100,unit:'x100m',desc:'Cable 6mm² ideal para aire acondicionado y electrodomésticos de alto consumo.',badge:''},
+  {id:5,name:'Cable IRAM 2183 10mm²',cat:'cable',emoji:'🔌',price:9800,unit:'x100m',desc:'Alta sección para tableros seccionales y circuitos industriales.',badge:''},
+  {id:6,name:'Cable IRAM 2178 3x1.5mm²',cat:'cable',emoji:'🔌',price:3100,unit:'x100m',desc:'Cable trifilar para circuitos con tierra. Uso en tomacorrientes con puesta a tierra.',badge:'Nuevo'},
+  {id:7,name:'Cañería lisa PVC 3/4"',cat:'cañeria',emoji:'🔌',price:290,unit:'x3m',desc:'Caño PVC rígido para instalaciones embutidas. Liviano y fácil de cortar.',badge:''},
+  {id:8,name:'Tablero DIN 12 módulos',cat:'tablero',emoji:'🔌',price:8500,unit:'c/u',desc:'Tablero embutir con puerta ciega. 12 módulos DIN. Apto para disyuntores.',badge:''},
+  {id:9,name:'Tablero DIN 24 módulos',cat:'tablero',emoji:'🔌',price:14200,unit:'c/u',desc:'Tablero embutir 24 módulos. Ideal para viviendas con múltiples circuitos.',badge:''},
+  {id:10,name:'Cinta aisladora × 10 unid',cat:'accesorio',emoji:'🔌',price:1200,unit:'pack',desc:'Cinta aisladora eléctrica 10m. Pack de 10 cintas surtido de colores.',badge:''},
+  {id:11,name:'Bornera clic 2.5mm²',cat:'accesorio',emoji:'🔌',price:950,unit:'x10u',desc:'Borneras de conexión rápida para tableros. Pack de 10 unidades.',badge:''},
+  {id:12,name:'Cañería corrugada 3/4"',cat:'cañeria',emoji:'🔌',price:380,unit:'x25m',desc:'Cañería plástica corrugada negra para embutir. Resistente a impactos.',badge:''},
+  {id:13,name:'Cañería lisa PVC 3/4"',cat:'cañeria',emoji:'⬜',price:290,unit:'x3m',desc:'Caño PVC rígido para instalaciones embutidas. Liviano y fácil de cortar.',badge:''},
+  {id:14,name:'Tablero DIN 12 módulos',cat:'tablero',emoji:'🔲',price:8500,unit:'c/u',desc:'Tablero embutir con puerta ciega. 12 módulos DIN. Apto para disyuntores.',badge:''},
+  {id:15,name:'Tablero DIN 24 módulos',cat:'tablero',emoji:'🔲',price:14200,unit:'c/u',desc:'Tablero embutir 24 módulos. Ideal para viviendas con múltiples circuitos.',badge:''},
+  {id:16,name:'Cinta aisladora × 10 unid',cat:'accesorio',emoji:'🎗️',price:1200,unit:'pack',desc:'Cinta aisladora eléctrica 10m. Pack de 10 cintas surtido de colores.',badge:''},
+  {id:17,name:'Bornera clic 2.5mm²',cat:'accesorio',emoji:'🔗',price:950,unit:'x10u',desc:'Borneras de conexión rápida para tableros. Pack de 10 unidades.',badge:''},
+];
+
+let cart={};
+let activeFilter='todos';
+const productImages=['img/cable1.png','img/cable2.png','img/cable3.png','img/cable4.png','img/cable5.png'];
+
+function getProductImage(product){
+  return productImages[(product.id-1)%productImages.length];
+}
+
+function renderProducts(){
+  const grid=document.getElementById('productsGrid');
+  const filtered=activeFilter==='todos'?products:products.filter(p=>p.cat===activeFilter);
+  grid.innerHTML=filtered.map(p=>`
+    <div class="prod-card">
+      <div class="prod-img">
+        <img src="${getProductImage(p)}" alt="${p.name}" loading="lazy">
+        ${p.badge?`<span class="prod-badge">${p.badge}</span>`:''}
+      </div>
+      <div class="prod-info">
+        <div class="prod-cat">${p.cat}</div>
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-desc">${p.desc}</div>
+        <div class="prod-footer">
+          <div class="prod-price">$${p.price.toLocaleString('es-AR')} <span>${p.unit}</span></div>
+          <div class="prod-actions">
+            <input class="prod-qty" id="qty-${p.id}" type="number" min="1" max="999" value="1" aria-label="Cantidad de ${p.name}">
+            <button class="add-cart-btn" onclick="addToCart(${p.id},getSelectedQty(${p.id}))">+ Agregar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(cat,btn){
+  activeFilter=cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts();
+}
+
+function getSelectedQty(id){
+  const input=document.getElementById(`qty-${id}`);
+  const qty=Number.parseInt(input?.value,10);
+  return Number.isFinite(qty)&&qty>0?qty:1;
+}
+
+function addToCart(id,qty=1){
+  cart[id]=(cart[id]||0)+qty;
+  updateCart();
+  showToast(qty>1?`✅ ${qty} productos agregados al carrito`:'✅ Producto agregado al carrito');
+}
+
+function removeFromCart(id){
+  delete cart[id];
+  updateCart();
+}
+
+function changeQty(id,delta){
+  cart[id]=(cart[id]||0)+delta;
+  if(cart[id]<=0)delete cart[id];
+  updateCart();
+}
+
+function updateCart(){
+  const ids=Object.keys(cart);
+  const total=ids.reduce((s,id)=>{
+    const p=products.find(x=>x.id==id);
+    return s+(p?p.price*cart[id]:0);
+  },0);
+  const count=ids.reduce((s,id)=>s+cart[id],0);
+  document.getElementById('cartCount').textContent=count;
+  document.getElementById('cartTotal').textContent='$'+total.toLocaleString('es-AR');
+  const waBtn=document.getElementById('waBtn');
+  waBtn.disabled=ids.length===0;
+
+  const container=document.getElementById('cartItems');
+  if(ids.length===0){
+    container.innerHTML='<div class="cart-empty"><div class="empty-icon">🛒</div><p>Tu carrito está vacío</p></div>';
+    return;
+  }
+  container.innerHTML=ids.map(id=>{
+    const p=products.find(x=>x.id==id);
+    if(!p)return '';
+    return `<div class="cart-item">
+      <div class="cart-item-icon"><img src="${getProductImage(p)}" alt="${p.name}" loading="lazy"></div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${p.name}</div>
+        <div class="cart-item-price">$${(p.price*cart[id]).toLocaleString('es-AR')} (${cart[id]} × $${p.price.toLocaleString('es-AR')})</div>
+        <div class="cart-qty" style="margin-top:6px">
+          <button class="qty-btn" onclick="changeQty(${id},-1)">−</button>
+          <span class="qty-val">${cart[id]}</span>
+          <button class="qty-btn" onclick="changeQty(${id},1)">+</button>
+        </div>
+      </div>
+      <button class="remove-item" onclick="removeFromCart(${id})" title="Eliminar">🗑️</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleCart(){
+  document.getElementById('cartOverlay').classList.toggle('open');
+  document.getElementById('cartSidebar').classList.toggle('open');
+}
+
+function checkoutWA(){
+  const ids=Object.keys(cart);
+  if(!ids.length)return;
+  const obs=document.getElementById('cartObs').value.trim();
+  const total=ids.reduce((s,id)=>{
+    const p=products.find(x=>x.id==id);
+    return s+(p?p.price*cart[id]:0);
+  },0);
+  let msg='🛒 *PEDIDO — CONDUCUYO*\n\n';
+  ids.forEach(id=>{
+    const p=products.find(x=>x.id==id);
+    if(p)msg+=`• ${p.name} × ${cart[id]} ${p.unit} → $${(p.price*cart[id]).toLocaleString('es-AR')}\n`;
+  });
+  msg+=`\n💰 *TOTAL ESTIMADO: $${total.toLocaleString('es-AR')}*`;
+  if(obs)msg+=`\n\n📝 *Observaciones:* ${obs}`;
+  msg+='\n\n_Pedido generado desde conducuyo.com.ar_';
+  const url=`https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`;
+  window.open(url,'_blank');
+}
+
+function sendContactWA(){
+  const n=document.getElementById('cName').value.trim();
+  const ph=document.getElementById('cPhone').value.trim();
+  const pr=document.getElementById('cProv').value.trim();
+  const ms=document.getElementById('cMsg').value.trim();
+  if(!n||!ms){showToast('⚠️ Completá nombre y consulta');return;}
+  let msg=`💬 *CONSULTA — CONDUCUYO*\n\n👤 *Nombre:* ${n}`;
+  if(ph)msg+=`\n📱 *Tel:* ${ph}`;
+  if(pr)msg+=`\n📍 *Provincia:* ${pr}`;
+  msg+=`\n\n📝 *Consulta:* ${ms}`;
+  const url=`https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`;
+  window.open(url,'_blank');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function openLink(url){window.open(url,'_blank');}
+
+renderProducts();
+</script>
+</body>
+</html>
